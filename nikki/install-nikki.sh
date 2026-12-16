@@ -24,6 +24,10 @@ NIKKI_IPK_SHA256="${NIKKI_IPK_SHA256:-3feca92408c093bd77242f0d6e92a30c27649065d1
 
 OPENONU_ROOT="${1:-.}"
 
+# Resolve to an absolute path BEFORE any cd: the script changes CWD later
+# (mktemp extraction dir), so relative paths would silently break.
+OPENONU_ROOT="$(readlink -f "${OPENONU_ROOT}")"
+
 if [ ! -f "${OPENONU_ROOT}/rules.mk" ]; then
     echo "ERROR: ${OPENONU_ROOT} does not look like an OpenWrt/OpenONU build tree (rules.mk not found)" >&2
     exit 1
