@@ -1,0 +1,10 @@
+# Local build scratch
+dl/
+build_dir/
+staging_dir/
+tmp/
+log/
+bin/
+files/.gitkeep
+*.o
+*.so
