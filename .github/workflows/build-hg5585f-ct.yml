@@ -32,7 +32,7 @@ env:
 
 jobs:
   build:
-    name: Build ${{ env.DEVICE }} (Linux 7.4 UBI .itb)
+    name: Build fiberhome_hg5585f-ct (Linux 7.4 UBI .itb)
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     steps:
