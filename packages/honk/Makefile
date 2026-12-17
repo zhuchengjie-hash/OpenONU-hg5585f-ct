@@ -19,11 +19,16 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
 PKG_VERSION:=0.1.0-beta.7
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_SOURCE:=honk-core-v$(PKG_VERSION)-aarch64-unknown-linux-musl-full.tar.gz
 PKG_SOURCE_URL:=https://github.com/daeuniverse/honk/releases/download/v$(PKG_VERSION)
 PKG_HASH:=27f7ec240766f0147f309dcd46393bb8a20c7661140523a202574d89309e398d
+
+# IMPORTANT: must match the top-level directory inside the release tarball.
+# The buildroot unpack runs `tar -C $(BUILD_DIR)`, so the extracted directory
+# becomes PKG_BUILD_DIR itself; a mismatch leaves PKG_BUILD_DIR empty.
+PKG_BUILD_DIR:=$(BUILD_DIR)/honk-core-v$(PKG_VERSION)-aarch64-unknown-linux-musl-full
 
 PKG_MAINTAINER:=zhuchengjie-hash
 PKG_LICENSE:=GPL-3.0-only
