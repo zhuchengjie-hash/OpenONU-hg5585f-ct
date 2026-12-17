@@ -84,6 +84,14 @@ jobs:
           chmod +x nikki/install-nikki.sh
           ./nikki/install-nikki.sh openonu
 
+      - name: Apply local overlay (timezone, NTP, first-boot defaults)
+        run: |
+          # Repository-level files/ overlay (uci-defaults etc.), merged after
+          # the nikki payload so both end up in the image.
+          cp -a overlay/. openonu/files/
+          find openonu/files/etc/uci-defaults -type f | while read -r f; do chmod 755 "$f"; done
+          ls -la openonu/files/etc/uci-defaults/
+
       - name: Update, patch, and install feeds
         working-directory: openonu
         run: |
