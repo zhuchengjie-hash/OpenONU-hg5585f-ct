@@ -92,6 +92,38 @@ jobs:
           find openonu/files/etc/uci-defaults -type f | while read -r f; do chmod 755 "$f"; done
           ls -la openonu/files/etc/uci-defaults/
 
+      - name: Normalize kernel version string (7.4-rc6 -> 7.4.0)
+        working-directory: openonu
+        run: |
+          # OpenONU builds a two-component uname ("7.4-rc6": KERNELRELEASE is
+          # force-set from LINUX_VERSION = KERNEL_PATCHVER + "-rc6"). Tools
+          # like honk-core/aya parse uname as X.Y.Z and die with "cannot
+          # determine kernel version". Normalize to a standard "7.4.0":
+          # KERNELRELEASE, vermagic, /lib/modules dir and kmod dep versions
+          # all derive from LINUX_VERSION, so one line fixes them all.
+          sed -i 's|^LINUX_VERSION-7.4 = -rc6$|LINUX_VERSION-7.4 = .0|' \
+            target/linux/generic/kernel-7.4
+          # kernel.org has no linux-7.4.0 release yet (7.4 is still at rc6):
+          # pre-seed dl/ with the rc6 source re-packed under the expected
+          # name and top-level directory, then pin its hash.
+          mkdir -p dl
+          curl -fSL --retry 5 --connect-timeout 30 \
+            -o /tmp/linux-7.4-rc6.tar.gz \
+            "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/snapshot/linux-7.4-rc6.tar.gz"
+          mkdir -p /tmp/krepack
+          tar xzf /tmp/linux-7.4-rc6.tar.gz -C /tmp/krepack
+          mv /tmp/krepack/linux-7.4-rc6 /tmp/krepack/linux-7.4.0
+          tar -C /tmp/krepack -c -I 'xz -T0 -1' -f dl/linux-7.4.0.tar.xz linux-7.4.0
+          NEW_HASH=$(sha256sum dl/linux-7.4.0.tar.xz | cut -d' ' -f1)
+          sed -i "s|^LINUX_KERNEL_HASH-7.4-rc6 = .*|LINUX_KERNEL_HASH-7.4.0 = $NEW_HASH|" \
+            target/linux/generic/kernel-7.4
+          echo "=== kernel-7.4 after normalization ==="
+          cat target/linux/generic/kernel-7.4
+          ls -lh dl/linux-7.4.0.tar.xz
+          grep -q '^LINUX_VERSION-7.4 = .0$' target/linux/generic/kernel-7.4
+          grep -q "^LINUX_KERNEL_HASH-7.4.0 = $NEW_HASH$" target/linux/generic/kernel-7.4
+          rm -rf /tmp/krepack /tmp/linux-7.4-rc6.tar.gz
+
       - name: Update, patch, and install feeds
         working-directory: openonu
         run: |
