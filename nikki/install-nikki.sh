@@ -82,5 +82,36 @@ for probe in etc/init.d etc/config usr/share/luci/menu.d; do
     fi
 done
 
+# ---------------------------------------------------------------------------
+# Pre-seed the mihomo GeoIP database (Country.mmdb).
+#
+# The Concord core refuses to start when a profile containing GEOIP rules has
+# no MMDB in its working directory (-d, i.e. /etc/nikkic/run/core) and falls
+# back to downloading it from github.com -- which is unreachable from a
+# router without a working proxy, creating a deadlock: the core needs the
+# proxy to download the file it needs to start the proxy. On a freshly
+# flashed router this manifests as a procd crash-loop the moment nikki is
+# enabled with a valid subscription. Shipping the file inside the firmware
+# removes the deadlock entirely, so a fresh machine only needs a
+# subscription + enable to run nikki out of the box.
+# Source is the MetaCubeX meta-rules-dat release branch via the
+# testingcf.jsdelivr.net CDN mirror (reachable from CI and CN networks).
+MMDB_DIR="${OVERLAY_DIR}/etc/nikkic/run/core"
+MMDB_PATH="${MMDB_DIR}/Country.mmdb"
+MMDB_URL="https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
+
+if [ ! -s "${MMDB_PATH}" ]; then
+    echo ">> pre-seeding mihomo GeoIP database (Country.mmdb)"
+    mkdir -p "${MMDB_DIR}"
+    curl -fSL --retry 5 --retry-delay 3 --connect-timeout 30 \
+        -o "${MMDB_PATH}" "${MMDB_URL}"
+fi
+MMDB_SIZE="$(stat -c '%s' "${MMDB_PATH}")"
+if [ "${MMDB_SIZE}" -lt 1000000 ]; then
+    echo "ERROR: Country.mmdb looks truncated (${MMDB_SIZE} bytes)" >&2
+    exit 1
+fi
+echo ">> Country.mmdb seeded: ${MMDB_SIZE} bytes"
+
 echo ">> nikki-concord ${NIKKI_VERSION} merged into ${OVERLAY_DIR}"
 find "${OVERLAY_DIR}" -maxdepth 2 -type d | sort | sed 's/^/   /'
