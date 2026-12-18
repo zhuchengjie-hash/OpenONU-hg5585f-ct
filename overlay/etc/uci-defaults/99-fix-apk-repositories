@@ -1,0 +1,7 @@
+#!/bin/sh
+# OpenONU snapshot ships two dead apk repositories (rtl9617c / rtl9617c_toys)
+# that 404 on downloads.openwrt.org and make `apk update` exit non-zero,
+# which blocks LuCI-driven package installs. Comment them out.
+# Runs on first boot and after every sysupgrade.
+sed -i '/rtl9617c/s/^/#/' /etc/apk/repositories 2>/dev/null || true
+exit 0
