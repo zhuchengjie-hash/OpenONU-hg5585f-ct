@@ -20,6 +20,11 @@ if [ -z "$IPKG_INSTROOT" ]; then
 		uci -q set honk.config.enabled="$enabled"
 		uci commit honk
 	fi
-	rm -f /tmp/honk-autostart
-	/etc/init.d/honk enable
+rm -f /tmp/honk-autostart
+# Only register the rc.d link when the user actually wants honk at boot
+# (UCI enabled=1). A bare `enable` here made the "Startup" page show honk
+# as enabled even though the init script would skip it, and fights users
+# who run another transparent proxy by default.
+[ "$(uci -q get honk.config.enabled)" = "1" ] && /etc/init.d/honk enable
+exit 0
 fi
