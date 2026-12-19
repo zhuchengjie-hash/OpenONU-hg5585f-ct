@@ -62,6 +62,17 @@ jobs:
           git rev-parse --short HEAD
           du -sh .
 
+      - name: Apply local DTS patches
+        run: |
+          # Board-level DTS fixes upstream OpenONU does not carry yet
+          # (panel LAN LEDs routed via the switch PHY LED1 pins).
+          if compgen -G "patches/*.patch" > /dev/null; then
+            cd openonu
+            git apply --verbose ../patches/*.patch
+          else
+            echo "no patches to apply"
+          fi
+
       - name: Install build dependencies (OpenWrt + Clang/LLVM + BTF)
         run: |
           sudo apt-get update
