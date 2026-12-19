@@ -175,6 +175,10 @@ jobs:
           grep -q '^CONFIG_PACKAGE_luci-app-harbor-file=y$' .config
           grep -q '^CONFIG_PACKAGE_honk=y$' .config
           grep -q '^CONFIG_PACKAGE_luci-app-honk=y$' .config
+          grep -q '^CONFIG_PACKAGE_luci-theme-maofan=y$' .config
+          grep -q '^CONFIG_PACKAGE_maofan-data=y$' .config
+          grep -q '^CONFIG_PACKAGE_luci-app-maofan=y$' .config
+          grep -q '^CONFIG_PACKAGE_maofan-stun=y$' .config
 
           echo "=== Verified device profile ==="
           grep "^CONFIG_TARGET_DEVICE_airoha_${SUBTARGET}_DEVICE_.*=y$" .config || true
