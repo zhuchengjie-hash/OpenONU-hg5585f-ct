@@ -1,0 +1,26 @@
+#!/bin/sh
+# LAN port LEDs: blue link LED steady while linked, blinking on TX/RX.
+#
+# Stock firmware ships blue:lan-1..4 (gpio-leds in DTS) with trigger=none,
+# so the LAN LEDs stay dark even with a live link. Bind each LED to its
+# DSA user port via the netdev trigger. mode 'link tx rx' is translated by
+# /etc/init.d/led (lib/functions/leds.sh) into the per-flag files of the
+# 6.12+ netdev trigger (link/tx/rx), which this firmware's kernel uses.
+#
+# Idempotent: only add when system.led_lan1 does not exist yet, so a
+# kept-settings sysupgrade never duplicates or overrides user edits.
+# Order: uci-defaults run from /etc/init.d/boot, before led init applies
+# the committed config in the same boot.
+
+if [ -z "$(uci -q get system.led_lan1)" ]; then
+	for i in 1 2 3 4; do
+		uci set system.led_lan$i=led
+		uci set system.led_lan$i.name='LAN'$i
+		uci set system.led_lan$i.sysfs='blue:lan-'$i
+		uci set system.led_lan$i.trigger='netdev'
+		uci set system.led_lan$i.dev='lan'$i
+		uci set system.led_lan$i.mode='link tx rx'
+	done
+	uci commit system
+fi
+exit 0
